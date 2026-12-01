@@ -11,12 +11,13 @@ This page explains how to make a plugin compatible with the CSP.
 Availability and plugins compatibility
 --------------------------------------
 
-GLPI 11.0
-^^^^^^^^^
+GLPI 11.0 / GLPI 12.0
+^^^^^^^^^^^^^^^^^^^^^
 
 .. versionadded:: 11.0.15
+.. versionadded:: 12.0.4
 
-On GLPI 11.0, the CSP is only enabled when **all the active plugins** declare that they are compatible with it.
+On GLPI 11.0 / 12.0, the CSP is only enabled when **all the active plugins** declare that they are compatible with it.
 As soon as one active plugin does not declare its compatibility, the CSP is disabled for the whole instance.
 
 GLPI 13.0
@@ -25,7 +26,7 @@ GLPI 13.0
 Starting with GLPI 13.0, the CSP is **always enforced**, regardless of the active plugins.
 The ``csp_compliant`` entry is not used anymore, and code that does not follow the rules described on this page will not work.
 
-Plugins must therefore be migrated on GLPI 11.0 first; the same code will then work on GLPI 13.0.
+Plugins must therefore be migrated on GLPI 11.0 / 12.0 first; the same code will then work on GLPI 13.0.
 
 Declaring compatibility
 ^^^^^^^^^^^^^^^^^^^^^^^
@@ -38,17 +39,8 @@ Once your plugin follows all the rules described below, declare its compatibilit
 
    function plugin_version_myplugin() {
       return [
-         'name'          => 'My plugin',
-         'version'       => PLUGIN_MYPLUGIN_VERSION,
-         'author'        => 'John Doe',
-         'license'       => 'GPLv3',
-         'homepage'      => 'https://example.com',
+         ...
          'csp_compliant' => true,
-         'requirements'  => [
-            'glpi' => [
-               'min' => '11.0.15',
-            ],
-         ],
       ];
    }
 
@@ -67,7 +59,7 @@ It has the following consequences:
 
 * ``script-src 'nonce-...'``: a ``<script>`` tag (inline or with a ``src`` attribute, whatever its origin) is only executed if it carries a ``nonce`` attribute containing the nonce of the page.
   Inline event handlers (``onclick``, ``onchange``, ...) and ``javascript:`` URLs are always blocked, as they cannot carry a nonce.
-* ``'unsafe-eval'``: ``eval()`` and ``new Function()`` are still allowed, as some libraries rely on them.
+* ``'unsafe-eval'``: ``eval()`` and ``new Function()`` are still allowed, as some libraries rely on them. This support may be removed in a future GLPI version, as soon as our dependencies will not use these features anymore.
 * ``object-src 'none'``: ``<object>`` and ``<embed>`` elements are blocked.
 * ``base-uri 'self'``: a ``<base>`` element can only target GLPI itself.
 * ``worker-src 'self' blob:``: workers can only be loaded from GLPI itself or from ``blob:`` URLs.
@@ -393,7 +385,7 @@ The ``add_link`` parameter of the ``components/tab/addlink_block.html.twig`` tem
 Deprecations
 ------------
 
-The following methods and options generate inline event handlers or ``javascript:`` URLs, and have been deprecated in GLPI 11.0.15.
+The following methods and options generate inline event handlers or ``javascript:`` URLs, and have been deprecated in GLPI 11.0.15 / 12.0.4.
 
 While the CSP is disabled, they keep working and trigger a deprecation notice.
 While the CSP is enabled, they are **ignored** (methods return an empty string or display nothing) and a ``E_USER_WARNING`` is triggered each time they are used.
