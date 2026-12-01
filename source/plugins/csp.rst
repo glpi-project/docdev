@@ -378,7 +378,10 @@ Use a ``<button type="button">`` with a listener or a ``data-glpi-*`` attribute 
    + <button type="button" class="btn btn-link" data-glpi-reload-tab="start=0">{{ __('Start') }}</button>
 
    - <a href="javascript:void(0);" onclick="myplugin_open();">{{ __('Open', 'myplugin') }}</a>
-   + <button type="button" class="btn btn-link" data-myplugin-open>{{ __('Open', 'myplugin') }}</button>
+   + <button type="button" class="btn btn-link" id="myplugin_open_{{ rand }}">{{ __('Open', 'myplugin') }}</button>
+   + <script nonce="{{ csp_nonce() }}">
+   +     document.getElementById('myplugin_open_{{ rand }}').addEventListener('click', () => myplugin_open());
+   + </script>
 
 The ``add_link`` parameter of the ``components/tab/addlink_block.html.twig`` template no longer supports ``javascript:`` values: use a real URL, or attach a listener on the button using the ``button_id`` parameter.
 
